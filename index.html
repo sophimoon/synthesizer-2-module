@@ -14,93 +14,99 @@
     <header class="header">
       <h1 class="logo">Slaythesizer</h1>
       <div class="transport" role="group" aria-label="Playback">
-        <button class="transport-button play" type="button" aria-label="Play" aria-pressed="false" title="Play">
-          <img src="images/Play.svg" alt="" draggable="false">
-        </button>
-        <button class="transport-button stop" type="button" aria-label="Stop" title="Stop">
-          <img src="images/Stop.svg" alt="" draggable="false">
-        </button>
+        <button class="transport-button play" type="button" aria-label="Play" aria-pressed="false" title="Play"><img src="images/Play.svg" alt="" draggable="false"></button>
+        <button class="transport-button stop" type="button" aria-label="Stop" title="Stop"><img src="images/Stop.svg" alt="" draggable="false"></button>
+        <div class="scope" aria-label="Live output oscilloscope">
+          <div class="scope-top"><span>WAVE</span><output id="peak">−∞ dB</output></div>
+          <canvas id="scope" width="320" height="100" aria-hidden="true"></canvas>
+          <div class="peak-track"><div id="peakFill"></div></div>
+        </div>
       </div>
     </header>
     <section class="master" aria-label="Master controls">
       <label for="masterVolume">Master volume</label>
-      <input id="masterVolume" class="range" type="range" min="0" max="100" value="70" aria-label="Master volume">
+      <input id="masterVolume" class="range" type="range" min="0" max="100" value="70">
       <output id="masterValue" for="masterVolume">70%</output>
-      <button id="randomize" class="pill randomize" type="button"><span>Randomize</span></button>
+      <button id="randomize" class="pill randomize" type="button" title="Randomize all four bars of the selected pattern"><span>Randomize</span></button>
+      <label for="bpm">BPM</label>
+      <input id="bpm" class="range" type="range" min="100" max="195" value="110">
+      <output id="bpmValue" for="bpm">110</output>
+      <button id="restore" class="pill restore" type="button" title="Restore the selected pattern to its initial state"><span>Restore pattern</span></button>
+    </section>
+    <section class="panel macro-panel" aria-labelledby="macroTitle">
+      <div class="macro-intro"><h2 id="macroTitle" class="heading">OVERDOSE HYPER</h2><output id="macroStage" class="macro-stage sr-only" for="overdose">POP · 0%</output></div>
+      <div class="macro-control">
+        <input id="overdose" type="range" class="range macro-range" min="0" max="100" value="0" aria-label="Overdose">
+        <div class="macro-labels"><span>Pop</span><span>Overdrive</span><span>Glitch</span></div>
+      </div>
     </section>
     <section class="panel sequence-panel" aria-label="Musical patterns">
       <h2 class="heading" id="patterns-title">Patterns</h2>
       <div class="pattern-buttons" role="group" aria-labelledby="patterns-title">
-        <button class="pill pattern-button" type="button" data-pattern="0" aria-label="Pattern A" aria-pressed="true"><span>A</span></button>
-        <button class="pill pattern-button" type="button" data-pattern="1" aria-label="Pattern B" aria-pressed="false"><span>B</span></button>
-        <button class="pill pattern-button" type="button" data-pattern="2" aria-label="Pattern C" aria-pressed="false"><span>C</span></button>
-        <button class="pill pattern-button" type="button" data-pattern="3" aria-label="Pattern D" aria-pressed="false"><span>D</span></button>
+        <button class="pill pattern-button" type="button" data-pattern="0" aria-pressed="true"><span>A</span><small>Base</small></button>
+        <button class="pill pattern-button" type="button" data-pattern="1" aria-pressed="false"><span>B</span><small>Hook</small></button>
+        <button class="pill pattern-button" type="button" data-pattern="2" aria-pressed="false"><span>C</span><small>Flip</small></button>
+        <button class="pill pattern-button" type="button" data-pattern="3" aria-pressed="false"><span>D</span><small>Glitch</small></button>
       </div>
       <h2 class="heading" id="bars-title">Bar</h2>
       <div class="bar-controls">
         <div class="bar-buttons" role="group" aria-labelledby="bars-title">
-          <button class="pill bar-button" type="button" data-bar="0" aria-label="Bar 1" aria-pressed="true"><span>1</span></button>
-          <button class="pill bar-button" type="button" data-bar="1" aria-label="Bar 2" aria-pressed="false"><span>2</span></button>
-          <button class="pill bar-button" type="button" data-bar="2" aria-label="Bar 3" aria-pressed="false"><span>3</span></button>
-          <button class="pill bar-button" type="button" data-bar="3" aria-label="Bar 4" aria-pressed="false"><span>4</span></button>
-          <button class="pill bar-button" type="button" data-bar="4" aria-label="Bar 5" aria-pressed="false"><span>5</span></button>
-          <button class="pill bar-button" type="button" data-bar="5" aria-label="Bar 6" aria-pressed="false"><span>6</span></button>
-          <button class="pill bar-button" type="button" data-bar="6" aria-label="Bar 7" aria-pressed="false"><span>7</span></button>
-          <button class="pill bar-button" type="button" data-bar="7" aria-label="Bar 8" aria-pressed="false"><span>8</span></button>
+          <button class="pill bar-button" type="button" data-bar="0" aria-pressed="true"><span>1</span></button>
+          <button class="pill bar-button" type="button" data-bar="1" aria-pressed="false"><span>2</span></button>
+          <button class="pill bar-button" type="button" data-bar="2" aria-pressed="false"><span>3</span></button>
+          <button class="pill bar-button" type="button" data-bar="3" aria-pressed="false"><span>4</span></button>
         </div>
         <div class="bar-actions">
           <button id="follow" class="pill bar-action" type="button" aria-pressed="true" title="Follow the playing bar"><span>Follow</span></button>
-          <button id="clear" class="pill bar-action" type="button" title="Clear all eight bars of the selected pattern"><span>Clear</span></button>
+          <button id="clear" class="pill bar-action" type="button" title="Clear the selected bar"><span>Clear</span></button>
         </div>
       </div>
-      <p id="pattern-status" class="sr-only" role="status" aria-live="polite">Selected A</p>
+      <p id="pattern-status" class="pattern-status sr-only" role="status" aria-live="polite">A · Base</p>
     </section>
     <section class="sequencers" aria-label="Step sequencers">
       <section class="panel drums-panel" aria-labelledby="drums-title">
         <h2 id="drums-title" class="heading">Drums</h2>
-        <div class="grid-scroll">
-          <div class="step-grid" id="drumsGrid">
-            <span aria-hidden="true"></span>
-            <span class="step-number" aria-hidden="true">01</span>
-            <span class="step-number" aria-hidden="true">02</span>
-            <span class="step-number" aria-hidden="true">03</span>
-            <span class="step-number" aria-hidden="true">04</span>
-            <span class="step-number" aria-hidden="true">05</span>
-            <span class="step-number" aria-hidden="true">06</span>
-            <span class="step-number" aria-hidden="true">07</span>
-            <span class="step-number" aria-hidden="true">08</span>
-            <span class="step-number" aria-hidden="true">09</span>
-            <span class="step-number" aria-hidden="true">10</span>
-            <span class="step-number" aria-hidden="true">11</span>
-            <span class="step-number" aria-hidden="true">12</span>
-            <span class="step-number" aria-hidden="true">13</span>
-            <span class="step-number" aria-hidden="true">14</span>
-            <span class="step-number" aria-hidden="true">15</span>
-            <span class="step-number" aria-hidden="true">16</span>
-            <span class="step-label">Kick</span>
-            <button class="step" type="button" data-track="kick" data-step="0" aria-label="Kick, step 1" aria-pressed="true"></button>
+        <div class="grid-scroll"><div class="step-grid" id="drumsGrid">
+<span aria-hidden="true"></span>
+<span class="step-number" aria-hidden="true">01</span>
+<span class="step-number" aria-hidden="true">02</span>
+<span class="step-number" aria-hidden="true">03</span>
+<span class="step-number" aria-hidden="true">04</span>
+<span class="step-number" aria-hidden="true">05</span>
+<span class="step-number" aria-hidden="true">06</span>
+<span class="step-number" aria-hidden="true">07</span>
+<span class="step-number" aria-hidden="true">08</span>
+<span class="step-number" aria-hidden="true">09</span>
+<span class="step-number" aria-hidden="true">10</span>
+<span class="step-number" aria-hidden="true">11</span>
+<span class="step-number" aria-hidden="true">12</span>
+<span class="step-number" aria-hidden="true">13</span>
+<span class="step-number" aria-hidden="true">14</span>
+<span class="step-number" aria-hidden="true">15</span>
+<span class="step-number" aria-hidden="true">16</span>
+<div class="track-head"><span class="step-label">Kick</span><span class="track-switches"><button type="button" class="mini-pill mute" data-track="kick" data-mode="mute" aria-label="Mute Kick" aria-pressed="false">M</button><button type="button" class="mini-pill solo" data-track="kick" data-mode="solo" aria-label="Solo Kick" aria-pressed="false">S</button></span></div>
+            <button class="step" type="button" data-track="kick" data-step="0" aria-label="Kick, step 1" aria-pressed="false"></button>
             <button class="step" type="button" data-track="kick" data-step="1" aria-label="Kick, step 2" aria-pressed="false"></button>
             <button class="step" type="button" data-track="kick" data-step="2" aria-label="Kick, step 3" aria-pressed="false"></button>
             <button class="step" type="button" data-track="kick" data-step="3" aria-label="Kick, step 4" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="kick" data-step="4" aria-label="Kick, step 5" aria-pressed="true"></button>
+            <button class="step" type="button" data-track="kick" data-step="4" aria-label="Kick, step 5" aria-pressed="false"></button>
             <button class="step" type="button" data-track="kick" data-step="5" aria-label="Kick, step 6" aria-pressed="false"></button>
             <button class="step" type="button" data-track="kick" data-step="6" aria-label="Kick, step 7" aria-pressed="false"></button>
             <button class="step" type="button" data-track="kick" data-step="7" aria-label="Kick, step 8" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="kick" data-step="8" aria-label="Kick, step 9" aria-pressed="true"></button>
+            <button class="step" type="button" data-track="kick" data-step="8" aria-label="Kick, step 9" aria-pressed="false"></button>
             <button class="step" type="button" data-track="kick" data-step="9" aria-label="Kick, step 10" aria-pressed="false"></button>
             <button class="step" type="button" data-track="kick" data-step="10" aria-label="Kick, step 11" aria-pressed="false"></button>
             <button class="step" type="button" data-track="kick" data-step="11" aria-label="Kick, step 12" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="kick" data-step="12" aria-label="Kick, step 13" aria-pressed="true"></button>
+            <button class="step" type="button" data-track="kick" data-step="12" aria-label="Kick, step 13" aria-pressed="false"></button>
             <button class="step" type="button" data-track="kick" data-step="13" aria-label="Kick, step 14" aria-pressed="false"></button>
             <button class="step" type="button" data-track="kick" data-step="14" aria-label="Kick, step 15" aria-pressed="false"></button>
             <button class="step" type="button" data-track="kick" data-step="15" aria-label="Kick, step 16" aria-pressed="false"></button>
-
-            <span class="step-label">Clap</span>
+<div class="track-head"><span class="step-label">Clap</span><span class="track-switches"><button type="button" class="mini-pill mute" data-track="clap" data-mode="mute" aria-label="Mute Clap" aria-pressed="false">M</button><button type="button" class="mini-pill solo" data-track="clap" data-mode="solo" aria-label="Solo Clap" aria-pressed="false">S</button></span></div>
             <button class="step" type="button" data-track="clap" data-step="0" aria-label="Clap, step 1" aria-pressed="false"></button>
             <button class="step" type="button" data-track="clap" data-step="1" aria-label="Clap, step 2" aria-pressed="false"></button>
             <button class="step" type="button" data-track="clap" data-step="2" aria-label="Clap, step 3" aria-pressed="false"></button>
             <button class="step" type="button" data-track="clap" data-step="3" aria-label="Clap, step 4" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="clap" data-step="4" aria-label="Clap, step 5" aria-pressed="true"></button>
+            <button class="step" type="button" data-track="clap" data-step="4" aria-label="Clap, step 5" aria-pressed="false"></button>
             <button class="step" type="button" data-track="clap" data-step="5" aria-label="Clap, step 6" aria-pressed="false"></button>
             <button class="step" type="button" data-track="clap" data-step="6" aria-label="Clap, step 7" aria-pressed="false"></button>
             <button class="step" type="button" data-track="clap" data-step="7" aria-label="Clap, step 8" aria-pressed="false"></button>
@@ -108,37 +114,35 @@
             <button class="step" type="button" data-track="clap" data-step="9" aria-label="Clap, step 10" aria-pressed="false"></button>
             <button class="step" type="button" data-track="clap" data-step="10" aria-label="Clap, step 11" aria-pressed="false"></button>
             <button class="step" type="button" data-track="clap" data-step="11" aria-label="Clap, step 12" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="clap" data-step="12" aria-label="Clap, step 13" aria-pressed="true"></button>
+            <button class="step" type="button" data-track="clap" data-step="12" aria-label="Clap, step 13" aria-pressed="false"></button>
             <button class="step" type="button" data-track="clap" data-step="13" aria-label="Clap, step 14" aria-pressed="false"></button>
             <button class="step" type="button" data-track="clap" data-step="14" aria-label="Clap, step 15" aria-pressed="false"></button>
             <button class="step" type="button" data-track="clap" data-step="15" aria-label="Clap, step 16" aria-pressed="false"></button>
-
-            <span class="step-label">Closed Hat</span>
-            <button class="step" type="button" data-track="hat" data-step="0" aria-label="Closed Hat, step 1" aria-pressed="true"></button>
+<div class="track-head"><span class="step-label">Closed Hat</span><span class="track-switches"><button type="button" class="mini-pill mute" data-track="hat" data-mode="mute" aria-label="Mute Closed Hat" aria-pressed="false">M</button><button type="button" class="mini-pill solo" data-track="hat" data-mode="solo" aria-label="Solo Closed Hat" aria-pressed="false">S</button></span></div>
+            <button class="step" type="button" data-track="hat" data-step="0" aria-label="Closed Hat, step 1" aria-pressed="false"></button>
             <button class="step" type="button" data-track="hat" data-step="1" aria-label="Closed Hat, step 2" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="hat" data-step="2" aria-label="Closed Hat, step 3" aria-pressed="true"></button>
+            <button class="step" type="button" data-track="hat" data-step="2" aria-label="Closed Hat, step 3" aria-pressed="false"></button>
             <button class="step" type="button" data-track="hat" data-step="3" aria-label="Closed Hat, step 4" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="hat" data-step="4" aria-label="Closed Hat, step 5" aria-pressed="true"></button>
+            <button class="step" type="button" data-track="hat" data-step="4" aria-label="Closed Hat, step 5" aria-pressed="false"></button>
             <button class="step" type="button" data-track="hat" data-step="5" aria-label="Closed Hat, step 6" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="hat" data-step="6" aria-label="Closed Hat, step 7" aria-pressed="true"></button>
-            <button class="step" type="button" data-track="hat" data-step="7" aria-label="Closed Hat, step 8" aria-pressed="true"></button>
-            <button class="step" type="button" data-track="hat" data-step="8" aria-label="Closed Hat, step 9" aria-pressed="true"></button>
+            <button class="step" type="button" data-track="hat" data-step="6" aria-label="Closed Hat, step 7" aria-pressed="false"></button>
+            <button class="step" type="button" data-track="hat" data-step="7" aria-label="Closed Hat, step 8" aria-pressed="false"></button>
+            <button class="step" type="button" data-track="hat" data-step="8" aria-label="Closed Hat, step 9" aria-pressed="false"></button>
             <button class="step" type="button" data-track="hat" data-step="9" aria-label="Closed Hat, step 10" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="hat" data-step="10" aria-label="Closed Hat, step 11" aria-pressed="true"></button>
+            <button class="step" type="button" data-track="hat" data-step="10" aria-label="Closed Hat, step 11" aria-pressed="false"></button>
             <button class="step" type="button" data-track="hat" data-step="11" aria-label="Closed Hat, step 12" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="hat" data-step="12" aria-label="Closed Hat, step 13" aria-pressed="true"></button>
+            <button class="step" type="button" data-track="hat" data-step="12" aria-label="Closed Hat, step 13" aria-pressed="false"></button>
             <button class="step" type="button" data-track="hat" data-step="13" aria-label="Closed Hat, step 14" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="hat" data-step="14" aria-label="Closed Hat, step 15" aria-pressed="true"></button>
-            <button class="step" type="button" data-track="hat" data-step="15" aria-label="Closed Hat, step 16" aria-pressed="true"></button>
-
-            <span class="step-label">Open Hat</span>
+            <button class="step" type="button" data-track="hat" data-step="14" aria-label="Closed Hat, step 15" aria-pressed="false"></button>
+            <button class="step" type="button" data-track="hat" data-step="15" aria-label="Closed Hat, step 16" aria-pressed="false"></button>
+<div class="track-head"><span class="step-label">Open Hat</span><span class="track-switches"><button type="button" class="mini-pill mute" data-track="openHat" data-mode="mute" aria-label="Mute Open Hat" aria-pressed="false">M</button><button type="button" class="mini-pill solo" data-track="openHat" data-mode="solo" aria-label="Solo Open Hat" aria-pressed="false">S</button></span></div>
             <button class="step" type="button" data-track="openHat" data-step="0" aria-label="Open Hat, step 1" aria-pressed="false"></button>
             <button class="step" type="button" data-track="openHat" data-step="1" aria-label="Open Hat, step 2" aria-pressed="false"></button>
             <button class="step" type="button" data-track="openHat" data-step="2" aria-label="Open Hat, step 3" aria-pressed="false"></button>
             <button class="step" type="button" data-track="openHat" data-step="3" aria-label="Open Hat, step 4" aria-pressed="false"></button>
             <button class="step" type="button" data-track="openHat" data-step="4" aria-label="Open Hat, step 5" aria-pressed="false"></button>
             <button class="step" type="button" data-track="openHat" data-step="5" aria-label="Open Hat, step 6" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="openHat" data-step="6" aria-label="Open Hat, step 7" aria-pressed="true"></button>
+            <button class="step" type="button" data-track="openHat" data-step="6" aria-label="Open Hat, step 7" aria-pressed="false"></button>
             <button class="step" type="button" data-track="openHat" data-step="7" aria-label="Open Hat, step 8" aria-pressed="false"></button>
             <button class="step" type="button" data-track="openHat" data-step="8" aria-label="Open Hat, step 9" aria-pressed="false"></button>
             <button class="step" type="button" data-track="openHat" data-step="9" aria-label="Open Hat, step 10" aria-pressed="false"></button>
@@ -148,228 +152,219 @@
             <button class="step" type="button" data-track="openHat" data-step="13" aria-label="Open Hat, step 14" aria-pressed="false"></button>
             <button class="step" type="button" data-track="openHat" data-step="14" aria-label="Open Hat, step 15" aria-pressed="false"></button>
             <button class="step" type="button" data-track="openHat" data-step="15" aria-label="Open Hat, step 16" aria-pressed="false"></button>
-          </div>
-        </div>
+        </div></div>
       </section>
       <section class="panel single-panel" aria-labelledby="bass-title">
-        <div class="grid-scroll">
-          <div class="step-grid single-grid" id="bassGrid">
-            <h2 id="bass-title" class="heading single-title">Bass</h2>
-            <span class="step-number" aria-hidden="true">01</span>
-            <span class="step-number" aria-hidden="true">02</span>
-            <span class="step-number" aria-hidden="true">03</span>
-            <span class="step-number" aria-hidden="true">04</span>
-            <span class="step-number" aria-hidden="true">05</span>
-            <span class="step-number" aria-hidden="true">06</span>
-            <span class="step-number" aria-hidden="true">07</span>
-            <span class="step-number" aria-hidden="true">08</span>
-            <span class="step-number" aria-hidden="true">09</span>
-            <span class="step-number" aria-hidden="true">10</span>
-            <span class="step-number" aria-hidden="true">11</span>
-            <span class="step-number" aria-hidden="true">12</span>
-            <span class="step-number" aria-hidden="true">13</span>
-            <span class="step-number" aria-hidden="true">14</span>
-            <span class="step-number" aria-hidden="true">15</span>
-            <span class="step-number" aria-hidden="true">16</span>
-            <button class="step" type="button" data-track="bass" data-step="0" aria-label="Bass, step 1" aria-pressed="true"></button>
-            <button class="step" type="button" data-track="bass" data-step="1" aria-label="Bass, step 2" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="bass" data-step="2" aria-label="Bass, step 3" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="bass" data-step="3" aria-label="Bass, step 4" aria-pressed="true"></button>
-            <button class="step" type="button" data-track="bass" data-step="4" aria-label="Bass, step 5" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="bass" data-step="5" aria-label="Bass, step 6" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="bass" data-step="6" aria-label="Bass, step 7" aria-pressed="true"></button>
-            <button class="step" type="button" data-track="bass" data-step="7" aria-label="Bass, step 8" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="bass" data-step="8" aria-label="Bass, step 9" aria-pressed="true"></button>
-            <button class="step" type="button" data-track="bass" data-step="9" aria-label="Bass, step 10" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="bass" data-step="10" aria-label="Bass, step 11" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="bass" data-step="11" aria-label="Bass, step 12" aria-pressed="true"></button>
-            <button class="step" type="button" data-track="bass" data-step="12" aria-label="Bass, step 13" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="bass" data-step="13" aria-label="Bass, step 14" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="bass" data-step="14" aria-label="Bass, step 15" aria-pressed="true"></button>
-            <button class="step" type="button" data-track="bass" data-step="15" aria-label="Bass, step 16" aria-pressed="false"></button>
+        <div class="track-toolbar">
+          <h2 id="bass-title" class="heading">Bass</h2>
+          <div class="registers" role="group" aria-label="Bass register to paint">
+            <span class="register-label">Register</span>
+            <button type="button" class="mini-pill register" data-track="bass" data-register="-1" aria-pressed="false">Low</button>
+            <button type="button" class="mini-pill register" data-track="bass" data-register="0" aria-pressed="true">Mid</button>
+            <button type="button" class="mini-pill register" data-track="bass" data-register="1" aria-pressed="false">High</button>
+            <button type="button" class="pill mutate" data-track="bass" title="Mutate notes in the current bar"><span>Mutate</span></button>
           </div>
         </div>
+        <div class="grid-scroll"><div class="step-grid" id="bassGrid">
+          <span aria-hidden="true"></span>
+<span class="step-number" aria-hidden="true">01</span>
+<span class="step-number" aria-hidden="true">02</span>
+<span class="step-number" aria-hidden="true">03</span>
+<span class="step-number" aria-hidden="true">04</span>
+<span class="step-number" aria-hidden="true">05</span>
+<span class="step-number" aria-hidden="true">06</span>
+<span class="step-number" aria-hidden="true">07</span>
+<span class="step-number" aria-hidden="true">08</span>
+<span class="step-number" aria-hidden="true">09</span>
+<span class="step-number" aria-hidden="true">10</span>
+<span class="step-number" aria-hidden="true">11</span>
+<span class="step-number" aria-hidden="true">12</span>
+<span class="step-number" aria-hidden="true">13</span>
+<span class="step-number" aria-hidden="true">14</span>
+<span class="step-number" aria-hidden="true">15</span>
+<span class="step-number" aria-hidden="true">16</span>
+<div class="track-head"><span class="step-label">Bass</span><span class="track-switches"><button type="button" class="mini-pill mute" data-track="bass" data-mode="mute" aria-label="Mute Bass" aria-pressed="false">M</button><button type="button" class="mini-pill solo" data-track="bass" data-mode="solo" aria-label="Solo Bass" aria-pressed="false">S</button></span></div>
+            <button class="step" type="button" data-track="bass" data-step="0" aria-label="Bass, step 1" aria-pressed="false"></button>
+            <button class="step" type="button" data-track="bass" data-step="1" aria-label="Bass, step 2" aria-pressed="false"></button>
+            <button class="step" type="button" data-track="bass" data-step="2" aria-label="Bass, step 3" aria-pressed="false"></button>
+            <button class="step" type="button" data-track="bass" data-step="3" aria-label="Bass, step 4" aria-pressed="false"></button>
+            <button class="step" type="button" data-track="bass" data-step="4" aria-label="Bass, step 5" aria-pressed="false"></button>
+            <button class="step" type="button" data-track="bass" data-step="5" aria-label="Bass, step 6" aria-pressed="false"></button>
+            <button class="step" type="button" data-track="bass" data-step="6" aria-label="Bass, step 7" aria-pressed="false"></button>
+            <button class="step" type="button" data-track="bass" data-step="7" aria-label="Bass, step 8" aria-pressed="false"></button>
+            <button class="step" type="button" data-track="bass" data-step="8" aria-label="Bass, step 9" aria-pressed="false"></button>
+            <button class="step" type="button" data-track="bass" data-step="9" aria-label="Bass, step 10" aria-pressed="false"></button>
+            <button class="step" type="button" data-track="bass" data-step="10" aria-label="Bass, step 11" aria-pressed="false"></button>
+            <button class="step" type="button" data-track="bass" data-step="11" aria-label="Bass, step 12" aria-pressed="false"></button>
+            <button class="step" type="button" data-track="bass" data-step="12" aria-label="Bass, step 13" aria-pressed="false"></button>
+            <button class="step" type="button" data-track="bass" data-step="13" aria-label="Bass, step 14" aria-pressed="false"></button>
+            <button class="step" type="button" data-track="bass" data-step="14" aria-label="Bass, step 15" aria-pressed="false"></button>
+            <button class="step" type="button" data-track="bass" data-step="15" aria-label="Bass, step 16" aria-pressed="false"></button>
+
+        </div></div>
       </section>
       <section class="panel single-panel" aria-labelledby="chords-title">
-        <div class="grid-scroll">
-          <div class="step-grid single-grid" id="chordsGrid">
-            <h2 id="chords-title" class="heading single-title">Chords</h2>
-            <span class="step-number" aria-hidden="true">01</span>
-            <span class="step-number" aria-hidden="true">02</span>
-            <span class="step-number" aria-hidden="true">03</span>
-            <span class="step-number" aria-hidden="true">04</span>
-            <span class="step-number" aria-hidden="true">05</span>
-            <span class="step-number" aria-hidden="true">06</span>
-            <span class="step-number" aria-hidden="true">07</span>
-            <span class="step-number" aria-hidden="true">08</span>
-            <span class="step-number" aria-hidden="true">09</span>
-            <span class="step-number" aria-hidden="true">10</span>
-            <span class="step-number" aria-hidden="true">11</span>
-            <span class="step-number" aria-hidden="true">12</span>
-            <span class="step-number" aria-hidden="true">13</span>
-            <span class="step-number" aria-hidden="true">14</span>
-            <span class="step-number" aria-hidden="true">15</span>
-            <span class="step-number" aria-hidden="true">16</span>
-            <button class="step" type="button" data-track="chords" data-step="0" aria-label="Chords, step 1" aria-pressed="true"></button>
+        <div class="track-toolbar">
+          <h2 id="chords-title" class="heading">Chords</h2>
+          <div class="registers" role="group" aria-label="Chords register to paint">
+            <span class="register-label">Register</span>
+            <button type="button" class="mini-pill register" data-track="chords" data-register="-1" aria-pressed="false">Low</button>
+            <button type="button" class="mini-pill register" data-track="chords" data-register="0" aria-pressed="true">Mid</button>
+            <button type="button" class="mini-pill register" data-track="chords" data-register="1" aria-pressed="false">High</button>
+            <button type="button" class="pill mutate" data-track="chords" title="Mutate notes in the current bar"><span>Mutate</span></button>
+          </div>
+        </div>
+        <div class="grid-scroll"><div class="step-grid" id="chordsGrid">
+          <span aria-hidden="true"></span>
+<span class="step-number" aria-hidden="true">01</span>
+<span class="step-number" aria-hidden="true">02</span>
+<span class="step-number" aria-hidden="true">03</span>
+<span class="step-number" aria-hidden="true">04</span>
+<span class="step-number" aria-hidden="true">05</span>
+<span class="step-number" aria-hidden="true">06</span>
+<span class="step-number" aria-hidden="true">07</span>
+<span class="step-number" aria-hidden="true">08</span>
+<span class="step-number" aria-hidden="true">09</span>
+<span class="step-number" aria-hidden="true">10</span>
+<span class="step-number" aria-hidden="true">11</span>
+<span class="step-number" aria-hidden="true">12</span>
+<span class="step-number" aria-hidden="true">13</span>
+<span class="step-number" aria-hidden="true">14</span>
+<span class="step-number" aria-hidden="true">15</span>
+<span class="step-number" aria-hidden="true">16</span>
+<div class="track-head"><span class="step-label">Chords</span><span class="track-switches"><button type="button" class="mini-pill mute" data-track="chords" data-mode="mute" aria-label="Mute Chords" aria-pressed="false">M</button><button type="button" class="mini-pill solo" data-track="chords" data-mode="solo" aria-label="Solo Chords" aria-pressed="false">S</button></span></div>
+            <button class="step" type="button" data-track="chords" data-step="0" aria-label="Chords, step 1" aria-pressed="false"></button>
             <button class="step" type="button" data-track="chords" data-step="1" aria-label="Chords, step 2" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="chords" data-step="2" aria-label="Chords, step 3" aria-pressed="true"></button>
+            <button class="step" type="button" data-track="chords" data-step="2" aria-label="Chords, step 3" aria-pressed="false"></button>
             <button class="step" type="button" data-track="chords" data-step="3" aria-label="Chords, step 4" aria-pressed="false"></button>
             <button class="step" type="button" data-track="chords" data-step="4" aria-label="Chords, step 5" aria-pressed="false"></button>
             <button class="step" type="button" data-track="chords" data-step="5" aria-label="Chords, step 6" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="chords" data-step="6" aria-label="Chords, step 7" aria-pressed="true"></button>
+            <button class="step" type="button" data-track="chords" data-step="6" aria-label="Chords, step 7" aria-pressed="false"></button>
             <button class="step" type="button" data-track="chords" data-step="7" aria-label="Chords, step 8" aria-pressed="false"></button>
             <button class="step" type="button" data-track="chords" data-step="8" aria-label="Chords, step 9" aria-pressed="false"></button>
             <button class="step" type="button" data-track="chords" data-step="9" aria-label="Chords, step 10" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="chords" data-step="10" aria-label="Chords, step 11" aria-pressed="true"></button>
+            <button class="step" type="button" data-track="chords" data-step="10" aria-label="Chords, step 11" aria-pressed="false"></button>
             <button class="step" type="button" data-track="chords" data-step="11" aria-label="Chords, step 12" aria-pressed="false"></button>
             <button class="step" type="button" data-track="chords" data-step="12" aria-label="Chords, step 13" aria-pressed="false"></button>
             <button class="step" type="button" data-track="chords" data-step="13" aria-label="Chords, step 14" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="chords" data-step="14" aria-label="Chords, step 15" aria-pressed="true"></button>
+            <button class="step" type="button" data-track="chords" data-step="14" aria-label="Chords, step 15" aria-pressed="false"></button>
             <button class="step" type="button" data-track="chords" data-step="15" aria-label="Chords, step 16" aria-pressed="false"></button>
-          </div>
-        </div>
+
+        </div></div>
       </section>
       <section class="panel single-panel" aria-labelledby="melody-title">
-        <div class="grid-scroll">
-          <div class="step-grid single-grid" id="melodyGrid">
-            <h2 id="melody-title" class="heading single-title">Melody</h2>
-            <span class="step-number" aria-hidden="true">01</span>
-            <span class="step-number" aria-hidden="true">02</span>
-            <span class="step-number" aria-hidden="true">03</span>
-            <span class="step-number" aria-hidden="true">04</span>
-            <span class="step-number" aria-hidden="true">05</span>
-            <span class="step-number" aria-hidden="true">06</span>
-            <span class="step-number" aria-hidden="true">07</span>
-            <span class="step-number" aria-hidden="true">08</span>
-            <span class="step-number" aria-hidden="true">09</span>
-            <span class="step-number" aria-hidden="true">10</span>
-            <span class="step-number" aria-hidden="true">11</span>
-            <span class="step-number" aria-hidden="true">12</span>
-            <span class="step-number" aria-hidden="true">13</span>
-            <span class="step-number" aria-hidden="true">14</span>
-            <span class="step-number" aria-hidden="true">15</span>
-            <span class="step-number" aria-hidden="true">16</span>
-            <button class="step" type="button" data-track="melody" data-step="0" aria-label="Melody, step 1" aria-pressed="true"></button>
+        <div class="track-toolbar">
+          <h2 id="melody-title" class="heading">Melody</h2>
+          <div class="registers" role="group" aria-label="Melody register to paint">
+            <span class="register-label">Register</span>
+            <button type="button" class="mini-pill register" data-track="melody" data-register="-1" aria-pressed="false">Low</button>
+            <button type="button" class="mini-pill register" data-track="melody" data-register="0" aria-pressed="true">Mid</button>
+            <button type="button" class="mini-pill register" data-track="melody" data-register="1" aria-pressed="false">High</button>
+            <button type="button" class="pill mutate" data-track="melody" title="Mutate notes in the current bar"><span>Mutate</span></button>
+          </div>
+        </div>
+        <div class="grid-scroll"><div class="step-grid" id="melodyGrid">
+          <span aria-hidden="true"></span>
+<span class="step-number" aria-hidden="true">01</span>
+<span class="step-number" aria-hidden="true">02</span>
+<span class="step-number" aria-hidden="true">03</span>
+<span class="step-number" aria-hidden="true">04</span>
+<span class="step-number" aria-hidden="true">05</span>
+<span class="step-number" aria-hidden="true">06</span>
+<span class="step-number" aria-hidden="true">07</span>
+<span class="step-number" aria-hidden="true">08</span>
+<span class="step-number" aria-hidden="true">09</span>
+<span class="step-number" aria-hidden="true">10</span>
+<span class="step-number" aria-hidden="true">11</span>
+<span class="step-number" aria-hidden="true">12</span>
+<span class="step-number" aria-hidden="true">13</span>
+<span class="step-number" aria-hidden="true">14</span>
+<span class="step-number" aria-hidden="true">15</span>
+<span class="step-number" aria-hidden="true">16</span>
+<div class="track-head"><span class="step-label">Melody</span><span class="track-switches"><button type="button" class="mini-pill mute" data-track="melody" data-mode="mute" aria-label="Mute Melody" aria-pressed="false">M</button><button type="button" class="mini-pill solo" data-track="melody" data-mode="solo" aria-label="Solo Melody" aria-pressed="false">S</button></span></div>
+            <button class="step" type="button" data-track="melody" data-step="0" aria-label="Melody, step 1" aria-pressed="false"></button>
             <button class="step" type="button" data-track="melody" data-step="1" aria-label="Melody, step 2" aria-pressed="false"></button>
             <button class="step" type="button" data-track="melody" data-step="2" aria-label="Melody, step 3" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="melody" data-step="3" aria-label="Melody, step 4" aria-pressed="true"></button>
-            <button class="step" type="button" data-track="melody" data-step="4" aria-label="Melody, step 5" aria-pressed="true"></button>
+            <button class="step" type="button" data-track="melody" data-step="3" aria-label="Melody, step 4" aria-pressed="false"></button>
+            <button class="step" type="button" data-track="melody" data-step="4" aria-label="Melody, step 5" aria-pressed="false"></button>
             <button class="step" type="button" data-track="melody" data-step="5" aria-label="Melody, step 6" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="melody" data-step="6" aria-label="Melody, step 7" aria-pressed="true"></button>
+            <button class="step" type="button" data-track="melody" data-step="6" aria-label="Melody, step 7" aria-pressed="false"></button>
             <button class="step" type="button" data-track="melody" data-step="7" aria-label="Melody, step 8" aria-pressed="false"></button>
             <button class="step" type="button" data-track="melody" data-step="8" aria-label="Melody, step 9" aria-pressed="false"></button>
             <button class="step" type="button" data-track="melody" data-step="9" aria-label="Melody, step 10" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="melody" data-step="10" aria-label="Melody, step 11" aria-pressed="true"></button>
+            <button class="step" type="button" data-track="melody" data-step="10" aria-label="Melody, step 11" aria-pressed="false"></button>
             <button class="step" type="button" data-track="melody" data-step="11" aria-label="Melody, step 12" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="melody" data-step="12" aria-label="Melody, step 13" aria-pressed="true"></button>
+            <button class="step" type="button" data-track="melody" data-step="12" aria-label="Melody, step 13" aria-pressed="false"></button>
             <button class="step" type="button" data-track="melody" data-step="13" aria-label="Melody, step 14" aria-pressed="false"></button>
             <button class="step" type="button" data-track="melody" data-step="14" aria-label="Melody, step 15" aria-pressed="false"></button>
-            <button class="step" type="button" data-track="melody" data-step="15" aria-label="Melody, step 16" aria-pressed="true"></button>
-          </div>
-        </div>
+            <button class="step" type="button" data-track="melody" data-step="15" aria-label="Melody, step 16" aria-pressed="false"></button>
+
+        </div></div>
       </section>
+      <p class="sequence-hint">Выбери регистр и нажми на шаг. Повторное нажатие в том же регистре удалит ноту.</p>
     </section>
-    <section class="mixer" id="mixer" aria-label="Instrument controls">
+    <section class="mixer" id="mixer" aria-label="Instrument effects">
       <article class="instrument-card" data-instrument="drums" aria-label="Drums controls">
         <button type="button" class="pill instrument-button" aria-pressed="true"><span>Drums</span></button>
         <div class="fx-row">
           <button type="button" class="pill fx-button" data-fx="0" aria-pressed="false"><span>Distortion</span></button>
-          <button type="button" class="pill fx-button" data-fx="1" aria-pressed="false"><span>Reverb</span></button>
+          <button type="button" class="pill fx-button" data-fx="1" aria-pressed="false"><span>Bitcrush</span></button>
         </div>
         <div class="sliders">
-          <label class="slider-row" for="drums-volume">
-            <span>Volume</span>
-            <input id="drums-volume" class="range" type="range" min="0" max="100" step="1" value="82" data-param="volume" aria-label="Drums Volume">
-            <output for="drums-volume">82%</output>
-          </label>
-          <label class="slider-row" for="drums-frequency">
-            <span>Frequency</span>
-            <input id="drums-frequency" class="range" type="range" min="60" max="160" step="1" value="100" data-param="frequency" aria-label="Drums Frequency">
-            <output for="drums-frequency">100%</output>
-          </label>
-          <label class="slider-row" for="drums-speed">
-            <span>Speed</span>
-            <input id="drums-speed" class="range" type="range" min="50" max="200" step="5" value="100" data-param="speed" aria-label="Drums Speed">
-            <output for="drums-speed">100%</output>
-          </label>
+          <label class="slider-row" for="drums-drive"><span>Drive</span><input id="drums-drive" class="range" type="range" min="0" max="100" step="1" value="20" data-param="drive" data-unit="%" aria-label="Drums Drive"><output for="drums-drive">20%</output></label>
+          <label class="slider-row" for="drums-punch"><span>Punch</span><input id="drums-punch" class="range" type="range" min="0" max="100" step="1" value="52" data-param="punch" data-unit="%" aria-label="Drums Punch"><output for="drums-punch">52%</output></label>
+          <label class="slider-row" for="drums-reverb"><span>Reverb</span><input id="drums-reverb" class="range" type="range" min="0" max="100" step="1" value="10" data-param="reverb" data-unit="%" aria-label="Drums Reverb"><output for="drums-reverb">10%</output></label>
         </div>
       </article>
-
       <article class="instrument-card" data-instrument="bass" aria-label="Bass controls">
         <button type="button" class="pill instrument-button" aria-pressed="true"><span>Bass</span></button>
         <div class="fx-row">
-          <button type="button" class="pill fx-button" data-fx="0" aria-pressed="false"><span>Phaser</span></button>
-          <button type="button" class="pill fx-button" data-fx="1" aria-pressed="false"><span>Vibrato</span></button>
+          <button type="button" class="pill fx-button" data-fx="0" aria-pressed="false"><span>808 Boost</span></button>
+          <button type="button" class="pill fx-button" data-fx="1" aria-pressed="false"><span>Phaser</span></button>
         </div>
         <div class="sliders">
-          <label class="slider-row" for="bass-volume">
-            <span>Volume</span>
-            <input id="bass-volume" class="range" type="range" min="0" max="100" step="1" value="80" data-param="volume" aria-label="Bass Volume">
-            <output for="bass-volume">80%</output>
-          </label>
-          <label class="slider-row" for="bass-frequency">
-            <span>Frequency</span>
-            <input id="bass-frequency" class="range" type="range" min="60" max="160" step="1" value="100" data-param="frequency" aria-label="Bass Frequency">
-            <output for="bass-frequency">100%</output>
-          </label>
-          <label class="slider-row" for="bass-speed">
-            <span>Speed</span>
-            <input id="bass-speed" class="range" type="range" min="50" max="200" step="5" value="100" data-param="speed" aria-label="Bass Speed">
-            <output for="bass-speed">100%</output>
-          </label>
+          <label class="slider-row" for="bass-sub"><span>Sub</span><input id="bass-sub" class="range" type="range" min="0" max="100" step="1" value="40" data-param="sub" data-unit="%" aria-label="Bass Sub"><output for="bass-sub">40%</output></label>
+          <label class="slider-row" for="bass-crunch"><span>Crunch</span><input id="bass-crunch" class="range" type="range" min="0" max="100" step="1" value="14" data-param="crunch" data-unit="%" aria-label="Bass Crunch"><output for="bass-crunch">14%</output></label>
+          <label class="slider-row" for="bass-glide"><span>Glide</span><input id="bass-glide" class="range" type="range" min="0" max="100" step="1" value="12" data-param="glide" data-unit="%" aria-label="Bass Glide"><output for="bass-glide">12%</output></label>
         </div>
       </article>
-
       <article class="instrument-card" data-instrument="chords" aria-label="Chords controls">
         <button type="button" class="pill instrument-button" aria-pressed="true"><span>Chords</span></button>
         <div class="fx-row">
-          <button type="button" class="pill fx-button" data-fx="0" aria-pressed="true"><span>Chorus</span></button>
-          <button type="button" class="pill fx-button" data-fx="1" aria-pressed="false"><span>Pitch</span></button>
+          <button type="button" class="pill fx-button" data-fx="0" aria-pressed="false"><span>Chorus</span></button>
+          <button type="button" class="pill fx-button" data-fx="1" aria-pressed="false"><span>Stutter</span></button>
         </div>
         <div class="sliders">
-          <label class="slider-row" for="chords-volume">
-            <span>Volume</span>
-            <input id="chords-volume" class="range" type="range" min="0" max="100" step="1" value="67" data-param="volume" aria-label="Chords Volume">
-            <output for="chords-volume">67%</output>
-          </label>
-          <label class="slider-row" for="chords-frequency">
-            <span>Frequency</span>
-            <input id="chords-frequency" class="range" type="range" min="60" max="160" step="1" value="100" data-param="frequency" aria-label="Chords Frequency">
-            <output for="chords-frequency">100%</output>
-          </label>
-          <label class="slider-row" for="chords-speed">
-            <span>Speed</span>
-            <input id="chords-speed" class="range" type="range" min="50" max="200" step="5" value="100" data-param="speed" aria-label="Chords Speed">
-            <output for="chords-speed">100%</output>
-          </label>
+          <label class="slider-row" for="chords-detune"><span>Detune</span><input id="chords-detune" class="range" type="range" min="0" max="100" step="1" value="14" data-param="detune" data-unit="%" aria-label="Chords Detune"><output for="chords-detune">14%</output></label>
+          <label class="slider-row" for="chords-filter"><span>Filter</span><input id="chords-filter" class="range" type="range" min="0" max="100" step="1" value="72" data-param="filter" data-unit="%" aria-label="Chords Filter"><output for="chords-filter">72%</output></label>
+          <label class="slider-row" for="chords-width"><span>Width</span><input id="chords-width" class="range" type="range" min="0" max="100" step="1" value="48" data-param="width" data-unit="%" aria-label="Chords Width"><output for="chords-width">48%</output></label>
         </div>
       </article>
-
       <article class="instrument-card" data-instrument="melody" aria-label="Melody controls">
         <button type="button" class="pill instrument-button" aria-pressed="true"><span>Melody</span></button>
         <div class="fx-row">
-          <button type="button" class="pill fx-button" data-fx="0" aria-pressed="false"><span>Phaser</span></button>
-          <button type="button" class="pill fx-button" data-fx="1" aria-pressed="false"><span>Pitch</span></button>
+          <button type="button" class="pill fx-button" data-fx="0" aria-pressed="false"><span>Pitch Shift</span></button>
+          <button type="button" class="pill fx-button" data-fx="1" aria-pressed="false"><span>Delay</span></button>
         </div>
         <div class="sliders">
-          <label class="slider-row" for="melody-volume">
-            <span>Volume</span>
-            <input id="melody-volume" class="range" type="range" min="0" max="100" step="1" value="72" data-param="volume" aria-label="Melody Volume">
-            <output for="melody-volume">72%</output>
-          </label>
-          <label class="slider-row" for="melody-frequency">
-            <span>Frequency</span>
-            <input id="melody-frequency" class="range" type="range" min="60" max="160" step="1" value="100" data-param="frequency" aria-label="Melody Frequency">
-            <output for="melody-frequency">100%</output>
-          </label>
-          <label class="slider-row" for="melody-speed">
-            <span>Speed</span>
-            <input id="melody-speed" class="range" type="range" min="50" max="200" step="5" value="100" data-param="speed" aria-label="Melody Speed">
-            <output for="melody-speed">100%</output>
-          </label>
+          <label class="slider-row" for="melody-pitch"><span>Semitone</span><input id="melody-pitch" class="range" type="range" min="-12" max="12" step="1" value="7" data-param="pitch" data-unit=" st" aria-label="Melody Semitone"><output for="melody-pitch">7 st</output></label>
+          <label class="slider-row" for="melody-glitch"><span>Glitch</span><input id="melody-glitch" class="range" type="range" min="0" max="100" step="1" value="0" data-param="glitch" data-unit="%" aria-label="Melody Glitch"><output for="melody-glitch">0%</output></label>
+          <label class="slider-row" for="melody-mix"><span>Mix</span><input id="melody-mix" class="range" type="range" min="0" max="100" step="1" value="25" data-param="mix" data-unit="%" aria-label="Melody Mix"><output for="melody-mix">25%</output></label>
         </div>
       </article>
-
+    </section>
+    <section class="panel xy-panel" aria-labelledby="xyTitle">
+      <div class="xy-info">
+        <h2 class="heading" id="xyTitle">XY Glitch</h2>
+        <p>Перемещай звёздочку, чтобы менять фильтр и создавать глитч в реальном времени.</p>
+        <div class="xy-readouts"><span>Filter <output id="xyFilter">100%</output></span><span>Glitch <output id="xyGlitch">0%</output></span></div>
+        <button class="pill xy-reset" id="xyReset" type="button"><span>Reset XY</span></button>
+      </div>
+      <div class="pad-frame">
+        <span class="xy-y-label">Glitch ↑</span>
+        <div id="xyPad" class="xy-pad" tabindex="0" role="group" aria-label="XY filter and glitch pad. Arrow keys adjust filter and glitch, Home resets."><div class="xy-cursor" id="xyCursor"></div></div>
+        <span class="xy-x-label">Filter →</span>
+      </div>
     </section>
     <p id="status" class="sr-only" role="status" aria-live="polite"></p>
   </main>
