@@ -1,0 +1,25 @@
+@font-face {
+  font-family: Michroma;
+  src:
+    local("Michroma"),
+    url("../fonts/Michroma-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Angel Wish";
+  src:
+    local("Angel wish"),
+    url("../fonts/Angel-wish.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Logo fallback";
+  src:
+    local("Instrument"),
+    url("../fonts/InstrumentSerif-Regular.woff") format("woff");
+  size-adjust: 76%;
+  font-weight: 400;
+}
